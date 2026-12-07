@@ -1,56 +1,43 @@
 
+const PALAVRAS_RUINS = new Set([
+    "para", "uma", "nós", "que", "como", "porque",
+    "meu", "minha", "com", "das", "dos", "ser",
+    "mas", "mim", "muito", "gosto", "e", "é",
+    "de", "do", "da", "a", "o", "os", "as",
+    "um", "em", "no", "na", "por", "quem",
+    "precisa", "mais"
+]);
 
-import { PALAVRAS_RUINS } from "./palavrasRuins.js";
+const botao = document.querySelector("#botao-palavrachave");
 
-const botaoMostraPalavras = document.querySelector("#botao-palavrachave");
+botao.addEventListener("click", function() {
 
-botaoMostraPalavras.addEventListener("click", mostraPalavrasChave);
-
-function mostraPalavrasChave() {
     const texto = document.querySelector("#entrada-de-texto").value;
 
-    const campoResultado = document.querySelector("#resultado-palavrachave");
+    const resultado = document.querySelector("#resultado-palavrachave");
 
-    const palavrasChave = processaTexto(texto);
+    const palavras = texto
+        .toLowerCase()
+        .match(/\p{L}+/gu) || [];
 
-    campoResultado.textContent = palavrasChave.join(", ");
-}
+    const frequencias = {};
 
-function processaTexto(texto) {
-    let palavras = texto.toLowerCase().split(/\P{L}+/u);
+    for (const palavra of palavras) {
 
-    palavras = tiraPalavrasRuins(palavras);
+        if (palavra.length > 2 && !PALAVRAS_RUINS.has(palavra)) {
 
-    const frequencias = contaFrequencias(palavras);
+            frequencias[palavra] = (frequencias[palavra] || 0) + 1;
 
-    let ordenadas = Object.keys(frequencias).sort(ordenaPalavra);
-
-    function ordenaPalavra(p1, p2) {
-        return frequencias[p2] - frequencias[p1] ||
-            p1.localeCompare(p2, "pt-BR");
-    }
-
-    return ordenadas.slice(0, 10);
-}
-
-function contaFrequencias(palavras) {
-    let frequencias = {};
-
-    for (let palavra of palavras) {
-        frequencias[palavra] = (frequencias[palavra] || 0) + 1;
-    }
-
-    return frequencias;
-}
-
-function tiraPalavrasRuins(palavras) {
-    const palavrasBoas = [];
-
-    for (let palavra of palavras) {
-        if (!PALAVRAS_RUINS.has(palavra) && palavra.length > 2) {
-            palavrasBoas.push(palavra);
         }
     }
 
-    return palavrasBoas;
-}
+    const palavrasOrdenadas = Object.keys(frequencias)
+        .sort((a, b) =>
+            frequencias[b] - frequencias[a] ||
+            a.localeCompare(b, "pt-BR")
+        );
+
+    resultado.textContent = palavrasOrdenadas.slice(0, 10).join(", ");
+
+});
+
