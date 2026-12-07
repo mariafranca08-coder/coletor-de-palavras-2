@@ -1,5 +1,4 @@
 
-
 import { PALAVRAS_RUINS } from "./palavrasRuins.js";
 
 const botaoMostraPalavras = document.querySelector("#botao-palavrachave");
@@ -10,29 +9,38 @@ function mostraPalavrasChave() {
     const texto = document.querySelector("#entrada-de-texto").value;
     const campoResultado = document.querySelector("#resultado-palavrachave");
 
+    if (!texto.trim()) {
+        campoResultado.textContent = "Digite ou cole as respostas da planilha.";
+        return;
+    }
+
     const palavrasChave = processaTexto(texto);
 
-    campoResultado.textContent = palavrasChave.join(", ");
+    campoResultado.textContent = palavrasChave.length
+        ? palavrasChave.join(", ")
+        : "Nenhuma palavra-chave encontrada.";
 }
 
 function processaTexto(texto) {
-    let palavras = texto.toLowerCase().split(/\P{L}+/u);
-
-    palavras = palavras.filter(palavra =>
-        palavra.length > 2 && !PALAVRAS_RUINS.has(palavra)
-    );
+    const palavras = texto
+        .toLowerCase()
+        .normalize("NFC")
+        .split(/[^\p{L}]+/u)
+        .filter(palavra =>
+            palavra.length > 2 && !PALAVRAS_RUINS.has(palavra)
+        );
 
     const frequencias = contaFrequencias(palavras);
 
     return Object.keys(frequencias)
-        .sort((p1, p2) => frequencias[p2] - frequencias[p1])
+        .sort((a, b) => frequencias[b] - frequencias[a])
         .slice(0, 10);
 }
 
 function contaFrequencias(palavras) {
     const frequencias = {};
 
-    for (let palavra of palavras) {
+    for (const palavra of palavras) {
         frequencias[palavra] = (frequencias[palavra] || 0) + 1;
     }
 
