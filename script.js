@@ -65,3 +65,4 @@ function tiraPalavrasRuins(palavras) {
 
 
 
+
