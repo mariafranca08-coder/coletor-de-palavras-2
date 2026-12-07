@@ -53,6 +53,11 @@ h1 {
     resize: vertical;
 }
 
+#entrada-de-texto::placeholder {
+    color: #828282;
+    font-size: 1.2rem;
+}
+
 #botao-palavrachave {
     display: flex;
     padding: 1.25rem;
@@ -67,10 +72,15 @@ h1 {
     cursor: pointer;
 }
 
+#botao-palavrachave:hover {
+    opacity: 0.9;
+}
+
 #resultado-palavrachave {
     display: flex;
     width: 100%;
     border-radius: 0.625rem;
+    align-self: stretch;
     color: var(--cor-destaque);
     font-size: 1.5rem;
     justify-content: center;
