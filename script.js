@@ -1,43 +1,41 @@
 
 const PALAVRAS_RUINS = new Set([
-    "para", "uma", "nós", "que", "como", "porque",
-    "meu", "minha", "com", "das", "dos", "ser",
-    "mas", "mim", "muito", "gosto", "e", "é",
-    "de", "do", "da", "a", "o", "os", "as",
-    "um", "em", "no", "na", "por", "quem",
-    "precisa", "mais"
+  "para", "uma", "nós", "que", "como", "porque", "meu", "minha",
+  "com", "das", "dos", "ser", "mas", "mim", "muito", "gosto",
+  "e", "é", "de", "do", "da", "a", "o", "os", "as", "um",
+  "em", "no", "na", "por", "quem", "precisa", "mais"
 ]);
 
 const botao = document.querySelector("#botao-palavrachave");
+const campoTexto = document.querySelector("#entrada-de-texto");
+const resultado = document.querySelector("#resultado-palavrachave");
 
-botao.addEventListener("click", function() {
+botao.addEventListener("click", () => {
+  const texto = campoTexto.value.trim();
 
-    const texto = document.querySelector("#entrada-de-texto").value;
+  if (texto === "") {
+    resultado.textContent = "Digite ou cole um texto primeiro.";
+    return;
+  }
 
-    const resultado = document.querySelector("#resultado-palavrachave");
+  const palavras = texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .split(/[^a-z]+/)
+    .filter(palavra => palavra.length > 2 && !PALAVRAS_RUINS.has(palavra));
 
-    const palavras = texto
-        .toLowerCase()
-        .match(/\p{L}+/gu) || [];
+  const frequencias = {};
 
-    const frequencias = {};
+  for (const palavra of palavras) {
+    frequencias[palavra] = (frequencias[palavra] || 0) + 1;
+  }
 
-    for (const palavra of palavras) {
+  const palavrasOrdenadas = Object.entries(frequencias)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 10);
 
-        if (palavra.length > 2 && !PALAVRAS_RUINS.has(palavra)) {
-
-            frequencias[palavra] = (frequencias[palavra] || 0) + 1;
-
-        }
-    }
-
-    const palavrasOrdenadas = Object.keys(frequencias)
-        .sort((a, b) =>
-            frequencias[b] - frequencias[a] ||
-            a.localeCompare(b, "pt-BR")
-        );
-
-    resultado.textContent = palavrasOrdenadas.slice(0, 10).join(", ");
-
+  resultado.textContent = palavrasOrdenadas.length
+    ? palavrasOrdenadas.map(([palavra]) => palavra).join(", ")
+    : "Nenhuma palavra encontrada.";
 });
-
